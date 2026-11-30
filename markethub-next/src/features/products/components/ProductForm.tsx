@@ -1,18 +1,35 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { FiBarChart2, FiBriefcase, FiGrid, FiSend, FiSettings, FiShoppingBag, FiTag, FiUsers } from "react-icons/fi";
+import {
+  FiBarChart2,
+  FiBriefcase,
+  FiGrid,
+  FiSend,
+  FiSettings,
+  FiShoppingBag,
+  FiTag,
+  FiUsers,
+} from "react-icons/fi";
+
 import ProductFooterInfo from "./ProductFooterInfo";
 import ProductFormInfo from "./ProductFormInfo";
 import ProductFormLink from "./ProductFormLink";
 import ProductHeader from "./ProductHeader";
 import ProductHero from "./ProductHero";
 import ProductPreview from "./ProductPreview";
-import ProductSidebar, { type SidebarItem, type SidebarTab } from "./ProductSidebar";
+import ProductSidebar, {
+  type SidebarItem,
+  type SidebarTab,
+} from "./ProductSidebar";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
+
+const DEFAULT_CATEGORY_ID = "66cc74a5-ab16-44b9-9e92-48e25cffa41e";
 
 const sidebarItems: SidebarItem[] = [
   { label: "Dashboard", Icon: FiGrid, to: "/dashboard" },
@@ -37,7 +54,9 @@ export default function ProductForm() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const [image, setImage] = useState<File | null>(null);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [coverIndex, setCoverIndex] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isConfigOpen, setIsConfigOpen] = useState(true);
@@ -45,104 +64,216 @@ export default function ProductForm() {
   const [productUrl, setProductUrl] = useState(
     "https://shopee.com.br/Fone-de-Ouvido-Bluetooth-SoundMax-H30-i.123456789.987654321",
   );
-  const [name, setName] = useState("Fone de Ouvido Bluetooth SoundMax H30");
+
+  const [name, setName] = useState(
+    "Fone de Ouvido Bluetooth SoundMax H30",
+  );
+
   const [price, setPrice] = useState<number | "">(199.9);
   const [stock, setStock] = useState<number | "">(10);
+
   const [description, setDescription] = useState(
     "Desfrute de um som potente e envolvente com o SoundMax H30.\nConforto, bateria de longa duração e conectividade bluetooth para o seu dia a dia.\nCompatível com smartphones, tablets e notebooks.",
   );
+
   const [categoryId, setCategoryId] = useState("");
   const [featured, setFeatured] = useState(false);
 
- async function handleSubmit(e: FormEvent) {
-  e.preventDefault();
+  function handleAddMedia(files: File[]) {
+    const validFiles = files.filter(
+      (file) =>
+        file.type.startsWith("image/") ||
+        file.type.startsWith("video/"),
+    );
 
-  if (!productUrl || !name || price === "" || stock === "" || !description) {
-    alert("Preencha todos os campos");
-    return;
-  }
+    if (validFiles.length !== files.length) {
+      alert("Selecione somente imagens ou vídeos.");
+    }
 
-  if (Number(price) <= 0 || Number(stock) <= 0) {
-    alert("O preço e o estoque devem ser maiores que 0");
-    return;
-  }
+    setMediaFiles((current) => {
+      const updated = [...current, ...validFiles];
 
-  const token = localStorage.getItem("api_token");
-  if (!token) {
-    alert("Você precisa estar logado para cadastrar produtos!");
-    return;
-  }
+      if (current.length === 0) {
+        const firstImageIndex = updated.findIndex((file) =>
+          file.type.startsWith("image/"),
+        );
 
-  try {
-    const uploadedImagesUrls: string[] = [];
-
-    if (image) {
-      // O backend recebe URLs públicas; o arquivo é convertido em URL antes da criação do produto.
-      const imgbbFormData = new FormData();
-      imgbbFormData.append("image", image);
-
-      const IMGBB_API_KEY = "b597a2b2ccf68be2cfdc6fc8757ee423"; 
-
-      const imgbbResponse = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-        method: "POST",
-        body: imgbbFormData,
-      });
-
-      if (!imgbbResponse.ok) {
-        throw new Error("Falha ao realizar o upload da imagem para o servidor.");
+        setCoverIndex(firstImageIndex >= 0 ? firstImageIndex : 0);
       }
 
-      const imgbbData = await imgbbResponse.json();
-      const directLink = imgbbData.data.url;
-      
-      uploadedImagesUrls.push(directLink);
-    }
-
-    const payload = {
-      productUrl: productUrl.trim(),
-      name: name.trim(),
-      price: Number(price),
-      stock: Number(stock),
-      description: description.trim(),
-      categoryId: "66cc74a5-ab16-44b9-9e92-48e25cffa41e",
-      images: uploadedImagesUrls,
-    };
-
-    const resposta = await fetch(`${API_BASE_URL}/v1/products`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
+      return updated;
     });
+  }
 
-    const data = await resposta.json();
+  function handleRemoveMedia(index: number) {
+    setMediaFiles((current) => {
+      const updated = current.filter((_, i) => i !== index);
 
-    if (!resposta.ok) {
-      throw new Error(
-        Array.isArray(data.message) 
-          ? data.message.join(", ") 
-          : data.message || "Erro ao salvar produto"
-      );
+      setCoverIndex((currentCover) => {
+        if (updated.length === 0) return 0;
+
+        if (index === currentCover) {
+          const firstImageIndex = updated.findIndex((file) =>
+            file.type.startsWith("image/"),
+          );
+
+          return firstImageIndex >= 0 ? firstImageIndex : 0;
+        }
+
+        if (index < currentCover) return currentCover - 1;
+
+        return currentCover;
+      });
+
+      return updated;
+    });
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+
+    if (
+      !productUrl.trim() ||
+      !name.trim() ||
+      price === "" ||
+      stock === "" ||
+      !description.trim()
+    ) {
+      alert("Preencha todos os campos obrigatórios.");
+      return;
     }
 
-    router.push("/loja");
-    setName("");
-    setPrice("");
-    setStock("");
-    setDescription("");
-    setProductUrl("");
-    setCategoryId("");
-    setImage(null);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : undefined;
-    alert(message || "Erro ao conectar ao servidor");
+    if (Number(price) <= 0 || Number(stock) <= 0) {
+      alert("O preço e o estoque devem ser maiores que 0.");
+      return;
+    }
+
+    if (mediaFiles.length > 0) {
+      if (
+        coverIndex < 0 ||
+        !mediaFiles[coverIndex]?.type.startsWith("image/")
+      ) {
+        alert("Escolha uma imagem para ser a capa do produto.");
+        return;
+      }
+    }
+
+    const token = localStorage.getItem("api_token");
+
+    if (!token) {
+      alert("Você precisa estar logado para cadastrar produtos!");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const uploadedMedia = [];
+
+      // Envia cada foto ou vídeo para o backend.
+      for (let index = 0; index < mediaFiles.length; index++) {
+        const file = mediaFiles[index];
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const uploadResponse = await fetch(
+          `${API_BASE_URL}/v1/products/upload-media`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          },
+        );
+
+        const uploadData = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+          throw new Error(
+            uploadData.message || `Erro ao enviar o arquivo ${file.name}.`,
+          );
+        }
+
+        const mediaUrl = uploadData.url ?? uploadData.secure_url;
+
+        if (!mediaUrl) {
+          throw new Error(
+            `O servidor não retornou a URL do arquivo ${file.name}.`,
+          );
+        }
+
+        uploadedMedia.push({
+          url: mediaUrl,
+          mediaType: file.type.startsWith("video/") ? "VIDEO" : "IMAGE",
+          isCover: index === coverIndex,
+          order: index,
+        });
+      }
+
+      // Cria o produto com as URLs retornadas pelo Cloudinary.
+      const payload = {
+        productUrl: productUrl.trim(),
+        name: name.trim(),
+        price: Number(price),
+        stock: Number(stock),
+        description: description.trim(),
+        categoryId: categoryId.trim() || DEFAULT_CATEGORY_ID,
+        media: uploadedMedia,
+      };
+
+      const response = await fetch(`${API_BASE_URL}/v1/products`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data.message)
+            ? data.message.join(", ")
+            : data.message || "Erro ao cadastrar produto.",
+        );
+      }
+
+      alert("Produto cadastrado com sucesso!");
+
+      setName("");
+      setPrice("");
+      setStock("");
+      setDescription("");
+      setProductUrl("");
+      setCategoryId("");
+      setMediaFiles([]);
+      setCoverIndex(0);
+      setFeatured(false);
+
+      router.push("/loja");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Erro ao conectar ao servidor.";
+
+      alert(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
-}
 
   const compactDescription = useMemo(
-    () => description.split("\n").filter(Boolean).slice(0, 2).join(" "),
+    () =>
+      description
+        .split("\n")
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(" "),
     [description],
   );
 
@@ -198,8 +329,12 @@ export default function ProductForm() {
                 description={description}
                 categoryId={categoryId}
                 featured={featured}
-                image={image}
-                onImageChange={setImage}
+                mediaFiles={mediaFiles}
+                coverIndex={coverIndex}
+                isSubmitting={isSubmitting}
+                onAddMedia={handleAddMedia}
+                onRemoveMedia={handleRemoveMedia}
+                onSetCover={setCoverIndex}
                 onNameChange={setName}
                 onPriceChange={setPrice}
                 onStockChange={setStock}
@@ -215,8 +350,10 @@ export default function ProductForm() {
                 name={name}
                 price={price}
                 compactDescription={compactDescription}
-                image={image}
+                mediaFiles={mediaFiles}
+                coverIndex={coverIndex}
               />
+
               <ProductFooterInfo />
             </aside>
           </div>
