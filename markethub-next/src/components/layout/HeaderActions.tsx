@@ -5,6 +5,7 @@ import {
   FiBox,
   FiChevronDown,
   FiCreditCard,
+  FiDollarSign,
   FiHeart,
   FiLogOut,
   FiMapPin,
@@ -161,6 +162,7 @@ export default function Actions({ variant = "full" }: ActionsProps) {
 
   const menuItems = [
     { label: "Meu perfil", href: "/users", icon: FiUser },
+    { label: "Meu saldo", href: "/dashboard", icon: FiDollarSign },
     { label: "Minha loja", href: "/cadastrarloja", icon: HiOutlineBuildingStorefront },
     { label: "Meus pedidos", href: "/pedidos", icon: FiBox },
     { label: "Endereços", href: "/clientes", icon: FiMapPin },
