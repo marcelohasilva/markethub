@@ -70,7 +70,7 @@ import { API_BASE_URL } from "@/lib/stores";
                                         Ver todos
                                     </button>
                                 </div>
-                                <div className="mt-4 grid grid-cols-2 gap-4 pb-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                                <div className="mt-4 grid grid-cols-2 gap-4 pb-10 sm:grid-cols-3 md:grid-cols-4 lg:max-w-[1164px] lg:grid-cols-5 lg:min-[1610px]:max-w-[1400px] lg:min-[1610px]:grid-cols-6">
                                     {products.map(product => (
                                         <ProductCard
                                             key={product.id}
