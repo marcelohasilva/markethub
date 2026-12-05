@@ -13,19 +13,19 @@ export default function SearchBar({ onMenuClick, variant = "full" }: SearchBarPr
   const showInput = variant !== "brand";
   const containerClassName =
     variant === "full"
-      ? "flex w-full flex-col gap-3 md:flex-row md:items-center md:gap-6"
+      ? "flex w-full flex-col gap-3 md:min-w-0 md:flex-1 md:flex-row md:items-center md:gap-6"
       : variant === "brand"
-      ? "flex items-center gap-3"
+      ? "flex items-center gap-2 sm:gap-3"
       : "flex w-full";
 
   return (
     <div className={containerClassName}>
       {showBrand && (
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onMenuClick}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 sm:h-10 sm:w-10 lg:hidden"
             aria-label="Abrir menu"
           >
             <FiMenu className="h-5 w-5" />
@@ -34,13 +34,13 @@ export default function SearchBar({ onMenuClick, variant = "full" }: SearchBarPr
             onClick={() => router.push("/")}
             src="/assets/logo-nobg.png"
             alt="Logo"
-            className="h-10 w-fit cursor-pointer"
+            className="h-9 w-fit cursor-pointer sm:h-10"
           />
         </div>
       )}
 
       {showInput && (
-        <div className="flex w-full md:flex-1 md:max-w-[520px] md:ml-118">
+        <div className="flex w-full md:ml-auto md:min-w-0 md:flex-1 md:max-w-[520px]">
           <input
             type="text"
             placeholder="Pesquisar produtos..."

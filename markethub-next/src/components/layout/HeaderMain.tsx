@@ -14,17 +14,18 @@ const HeaderMain = () => {
           flex flex-col gap-4
           px-4
           md:px-6
-          lg:px-[97px]
+          lg:px-8
+          xl:px-[97px]
           py-4
         "
       >
-        <div className="hidden md:flex md:flex-row md:items-center md:justify-between">
+        <div className="hidden md:flex md:flex-row md:items-center md:gap-4 lg:gap-6">
           <SearchBar onMenuClick={() => setIsMenuOpen((open) => !open)} />
           <HeaderActions />
         </div>
 
         <div className="md:hidden">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-3">
             <SearchBar variant="brand" onMenuClick={() => setIsMenuOpen((open) => !open)} />
             <HeaderActions variant="compact" />
           </div>

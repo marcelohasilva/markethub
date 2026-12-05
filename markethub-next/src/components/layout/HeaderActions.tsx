@@ -172,7 +172,11 @@ export default function Actions({ variant = "full" }: ActionsProps) {
   const displayName = user?.name || user?.email || "Minha conta";
 
   return (
-    <div className="flex items-center justify-between gap-4 md:gap-6 lg:justify-end flex-nowrap">
+    <div
+      className={`flex flex-nowrap items-center justify-between gap-2 sm:gap-4 md:gap-6 lg:justify-end ${
+        isCompact ? "ml-auto max-w-full" : "shrink-0"
+      }`}
+    >
       <button
         type="button"
         onClick={toggleTheme}

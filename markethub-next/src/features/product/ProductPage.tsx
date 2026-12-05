@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 import { FiMaximize2, FiTag, FiZap } from "react-icons/fi";
 import HeaderMain from "@/components/layout/HeaderMain";
+import { API_BASE_URL } from "@/lib/stores";
 import type { FavoriteProduct } from "@/utils/favorites-storage";
 import AddToCartButton from "./components/AddToCartButton";
 import ProductDescription from "./components/ProductDescription";
@@ -40,7 +41,7 @@ type ProductPageItem = Omit<FavoriteProduct, "id"> & {
   images?: ProductApiItem["images"];
 };
 
-const API_URL = "http://localhost:3000/v1";
+const API_URL = `${API_BASE_URL}/v1`;
 const FALLBACK_IMAGE = "/assets/baixados.webp";
 
 const Product = () => {
@@ -134,7 +135,8 @@ const Product = () => {
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result?.message || "Erro ao carregar favoritos");
+          const message = result?.message || "Erro ao carregar favoritos";
+          throw new Error(`${message} (HTTP ${response.status})`);
         }
 
         const list: FavoriteApiItem[] = Array.isArray(result)
@@ -207,10 +209,12 @@ const Product = () => {
           }
         );
 
-        const result = await response.json();
-
         if (!response.ok) {
-          throw new Error(result?.message || "Erro ao remover favorito");
+          const result = await response.json().catch(() => null);
+          throw new Error(
+            result?.message ||
+              `Erro ao remover favorito (HTTP ${response.status})`
+          );
         }
 
         setFavorite(false);
