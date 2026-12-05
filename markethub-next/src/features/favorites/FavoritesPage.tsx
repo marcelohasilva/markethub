@@ -4,6 +4,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import HeaderMain from "@/components/layout/HeaderMain";
+import { API_BASE_URL } from "@/lib/stores";
+import {
+  normalizeProductImageUrl,
+  selectProductImageUrl,
+  type ProductImageSource,
+} from "@/utils/product-images";
 import type { FavoriteProduct } from "@/utils/favorites-storage";
 import EmptyFavorites from "./components/EmptyFavorites";
 import FavoriteCard from "./components/FavoriteCard";
@@ -18,6 +24,7 @@ type FavoriteApiItem = {
     price?: string | number;
     image?: string | null;
     imageUrl?: string | null;
+    images?: ProductImageSource[];
   };
 };
 
@@ -25,7 +32,7 @@ type FavoriteProductItem = Omit<FavoriteProduct, "id"> & {
   id: string;
 };
 
-const API_URL = "http://localhost:3000/v1";
+const API_URL = `${API_BASE_URL}/v1`;
 
 export default function Favoritos() {
   const router = useRouter();
@@ -77,8 +84,10 @@ export default function Favoritos() {
           name: String(item.product?.name ?? ""),
           price: Number(item.product?.price ?? 0),
           image:
-            item.product?.imageUrl ||
-            item.product?.image ||
+            selectProductImageUrl(item.product?.images) ||
+            normalizeProductImageUrl(
+              item.product?.imageUrl || item.product?.image,
+            ) ||
             "/assets/baixados.webp",
         }));
 

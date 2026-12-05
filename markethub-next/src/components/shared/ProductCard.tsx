@@ -3,11 +3,15 @@
 import { useState } from "react";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import { useRouter } from "next/navigation";
+import { selectProductImageUrl } from "@/utils/product-images";
 
 export interface ProductImage {
   id: string;
   imageUrl: string;
   productId: string;
+  isCover?: boolean;
+  order?: number;
+  mediaType?: string;
   createdAt?: string;
 }
 
@@ -32,7 +36,7 @@ export default function ProductCard({
     router.push(`/produto/${product.id}`);
   }
 
-  const displayImage = product.images?.[0]?.imageUrl;
+  const displayImage = selectProductImageUrl(product.images);
 
   const parsedPrice = Number(product.price) || 0;
 

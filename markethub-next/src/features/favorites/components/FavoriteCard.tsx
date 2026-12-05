@@ -1,6 +1,7 @@
 
 import { FaHeart, FaTrash, FaStar, FaRegStar } from "react-icons/fa";
 import type { FavoriteProduct } from "@/utils/favorites-storage";
+import AddToCartButton from "@/features/product/components/AddToCartButton";
 
 type FavoriteCardProduct = Omit<FavoriteProduct, "id"> & {
   id: string;
@@ -64,9 +65,11 @@ export default function CardFavorito({
         ou 2x de R$ 20,00
       </p>
 
-      <button className="mt-3 w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white text-sm font-semibold py-2 rounded-lg hover:opacity-90 transition">
-        Adicionar ao Carrinho
-      </button>
+      <AddToCartButton
+        productId={product.id}
+        className="mt-3 w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white text-sm font-semibold py-2 rounded-lg hover:opacity-90 transition"
+        label="Adicionar ao Carrinho"
+      />
     </div>
   );
 }

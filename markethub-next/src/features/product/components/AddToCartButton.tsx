@@ -1,6 +1,9 @@
 
 "use client";
 
+import { useRef, useState } from "react";
+import { API_BASE_URL } from "@/lib/stores";
+
 interface ButtonCartProps {
   productId: string;
   userId?: string | null;
@@ -14,7 +17,17 @@ const ButtonCart = ({
   className,
   label,
 }: ButtonCartProps) => {
+  const [isAdding, setIsAdding] = useState(false);
+  const isAddingRef = useRef(false);
+
   const handleAddToCart = async () => {
+    if (isAddingRef.current) {
+      return;
+    }
+
+    isAddingRef.current = true;
+    setIsAdding(true);
+
     try {
       const token = localStorage.getItem("api_token");
 
@@ -24,7 +37,7 @@ const ButtonCart = ({
       }
 
       const response = await fetch(
-        "http://localhost:3000/v1/carts",
+        `${API_BASE_URL}/v1/carts`,
         {
           method: "POST",
           headers: {
@@ -57,15 +70,20 @@ const ButtonCart = ({
           ? error.message
           : "Não foi possível adicionar o produto ao carrinho."
       );
+    } finally {
+      isAddingRef.current = false;
+      setIsAdding(false);
     }
   };
 
   return (
     <button
+      type="button"
       onClick={handleAddToCart}
+      disabled={isAdding}
+      aria-busy={isAdding}
       className={
-        className ||
-        "cursor-pointer bg-white py-4 px-6 rounded text-gray-800 font-semibold border border-gray-300 shadow-md mt-4 transition hover:bg-gray-50 hover:shadow-lg"
+        `${className || "cursor-pointer bg-white py-4 px-6 rounded text-gray-800 font-semibold border border-gray-300 shadow-md mt-4 transition hover:bg-gray-50 hover:shadow-lg"} disabled:cursor-not-allowed disabled:opacity-60`
       }
     >
       {label || "Adicionar ao carrinho"}
