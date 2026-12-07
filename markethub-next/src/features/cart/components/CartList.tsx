@@ -2,6 +2,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  selectProductImageUrl,
+  type ProductImageSource,
+} from "@/utils/product-images";
 import CartRemoveButton from "./CartRemoveButton";
 
 const API_URL = "http://localhost:3000/v1";
@@ -15,10 +19,7 @@ interface CartItem {
     name: string;
     price: number | string;
     stock: number;
-    images: {
-      id: string;
-      imageUrl: string;
-    }[];
+    images: ProductImageSource[];
   };
 }
 
@@ -107,7 +108,7 @@ const CartList = ({ onTotalChange }: CartListProps) => {
           >
             <img
               src={
-                item.product.images[0]?.imageUrl ??
+                selectProductImageUrl(item.product.images) ??
                 "/placeholder.png"
               }
               alt={item.product.name}

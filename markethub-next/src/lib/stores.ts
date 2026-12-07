@@ -37,6 +37,9 @@ export type StoreProductImageSummary = {
   id: string;
   imageUrl: string;
   productId: string;
+  mediaType?: string;
+  isCover?: boolean;
+  order?: number;
   createdAt?: string;
 };
 
@@ -72,6 +75,9 @@ function normalizeStoreProfile(store: StoreProfileApi): StoreProfile {
         id: image.id,
         imageUrl: image.imageUrl,
         productId: image.productId,
+        mediaType: image.mediaType,
+        isCover: image.isCover,
+        order: image.order,
         createdAt: image.createdAt,
       })),
     })),

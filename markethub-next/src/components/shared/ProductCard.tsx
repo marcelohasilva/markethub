@@ -43,11 +43,11 @@ export default function ProductCard({
   return (
     <div onClick={handleNavigate} className="cursor-pointer">
       <div className="w-full bg-white rounded-2xl shadow-lg p-3 md:max-w-[220px]">
-        <div className="relative bg-[#E0E0E0] rounded-xl h-[160px] md:h-[180px] flex items-center justify-center overflow-hidden">
+        <div className="relative /*bg-[#E0E0E0] rounded-xl*/ h-[160px] md:h-[180px] flex items-center justify-center overflow-hidden">
           {displayImage && !imageError ? (
             <img
               src={displayImage}
-              alt={product.name}
+              alt={product.name} 
               loading="lazy"
               onError={() => setImageError(true)}
               className="h-[120px] md:h-[140px] w-full object-contain hover:scale-110 transition duration-300"

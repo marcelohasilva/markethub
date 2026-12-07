@@ -64,9 +64,17 @@ const Loja = ({ storeData, canManageStore }: LojaProps) => {
                 const hasImages = storeProducts.some(
                     (product) => product.images && product.images.length > 0
                 );
+                const missingCoverMetadata = storeProducts.some(
+                    (product) =>
+                        (product.images?.length ?? 0) > 1 &&
+                        !product.images?.some((image) => image.isCover === true)
+                );
 
-                // Evita renderizar produtos incompletos quando a resposta da loja não traz imagens.
-                if (storeProducts.length > 0 && hasImages) {
+                if (
+                    storeProducts.length > 0 &&
+                    hasImages &&
+                    !missingCoverMetadata
+                ) {
                     if (isMounted) {
                         setProducts(storeProducts);
                     }
