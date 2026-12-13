@@ -41,29 +41,33 @@ export default function ProductCard({
   const parsedPrice = Number(product.price) || 0;
 
   return (
-    <div onClick={handleNavigate} className="cursor-pointer">
-      <div className="w-full bg-white rounded-2xl shadow-lg p-3 md:max-w-[220px]">
-        <div className="relative /*bg-[#E0E0E0] rounded-xl*/ h-[160px] md:h-[180px] flex items-center justify-center overflow-hidden">
+    <article
+      onClick={handleNavigate}
+      className="group h-full cursor-pointer"
+      aria-label={`Ver ${product.name}`}
+    >
+      <div className="flex h-full w-full flex-col rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-[#111]">
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[#f7f8fa] p-3 dark:bg-[#1b1b1b]">
           {displayImage && !imageError ? (
             <img
               src={displayImage}
-              alt={product.name} 
+              alt={product.name}
               loading="lazy"
               onError={() => setImageError(true)}
-              className="h-[120px] md:h-[140px] w-full object-contain hover:scale-110 transition duration-300"
+              className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.04]"
             />
           ) : (
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-gray-500 dark:text-gray-300">
               Sem imagem
             </span>
           )}
         </div>
 
-        <h3 className="text-sm font-medium text-[#1A1C27] mt-3 line-clamp-2 min-h-[40px]">
+        <h3 className="mt-3 min-h-[40px] line-clamp-2 text-sm font-medium leading-5 text-[#1A1C27] dark:text-gray-100">
           {product.name}
         </h3>
 
-        <div className="flex gap-1 text-indigo-500 my-1">
+        <div className="my-1 flex gap-1 text-indigo-500" aria-label="Avaliação 4 de 5">
           <FaStar />
           <FaStar />
           <FaStar />
@@ -71,14 +75,14 @@ export default function ProductCard({
           <FaRegStar />
         </div>
 
-        <p className="text-sm font-bold text-[#1A1C27]">
+        <p className="text-sm font-bold text-[#1A1C27] dark:text-gray-100">
           R$ {parsedPrice.toFixed(2)} no Pix
         </p>
 
-        <p className="text-xs text-gray-600">
+        <p className="text-xs text-gray-600 dark:text-gray-300">
           ou 2x de R$ {(parsedPrice / 2).toFixed(2)}
         </p>
       </div>
-    </div>
+    </article>
   );
 }
