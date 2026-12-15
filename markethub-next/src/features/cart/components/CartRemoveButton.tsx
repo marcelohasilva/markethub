@@ -1,7 +1,9 @@
 
 "use client";
 
-const API_URL = "http://localhost:3000/v1";
+import { API_BASE_URL } from "@/lib/stores";
+
+const API_URL = `${API_BASE_URL}/v1`;
 
 interface RemoveButtonProps {
   productId: string;

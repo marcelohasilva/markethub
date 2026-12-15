@@ -16,6 +16,8 @@ export type StoreProfile = {
   userId?: string;
   name: string;
   description?: string | null;
+  logo?: string | null;
+  banner?: string | null;
   products?: StoreProductSummary[];
   createdAt?: string;
   updatedAt?: string;
@@ -48,6 +50,8 @@ type StoreProfileApi = {
   userId?: string;
   name: string;
   description?: string | null;
+  logo?: string | null;
+  banner?: string | null;
   products?: StoreProductSummary[];
   createdAT?: string;
   updatedAT?: string;
@@ -62,6 +66,8 @@ function normalizeStoreProfile(store: StoreProfileApi): StoreProfile {
     userId: store.userId,
     name: store.name,
     description: store.description ?? null,
+    logo: store.logo ?? null,
+    banner: store.banner ?? null,
     products: store.products?.map((product) => ({
       id: product.id,
       productUrl: product.productUrl,
@@ -131,6 +137,43 @@ export async function updateCurrentStore(
 
   const responseData = (await response.json()) as StoreProfileApi;
   return normalizeStoreProfile(responseData);
+}
+
+export async function uploadCurrentStoreMedia(
+  token: string,
+  files: { logo?: File; banner?: File },
+): Promise<StoreProfile> {
+  const formData = new FormData();
+
+  if (files.logo) {
+    formData.append("logo", files.logo);
+  }
+
+  if (files.banner) {
+    formData.append("banner", files.banner);
+  }
+
+  const response = await fetch(`${API_BASE_URL}/v1/stores/me/upload`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new ApiRequestError(response.status, await readErrorMessage(response));
+  }
+
+  const data = (await response.json()) as {
+    data?: StoreProfileApi;
+  };
+
+  if (!data.data) {
+    throw new Error("O servidor não retornou os dados da loja.");
+  }
+
+  return normalizeStoreProfile(data.data);
 }
 
 export async function deleteCurrentStore(token: string): Promise<void> {

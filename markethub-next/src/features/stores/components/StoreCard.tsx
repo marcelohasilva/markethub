@@ -1,4 +1,4 @@
-import { Award, Flame, Heart, MapPin, Store } from "lucide-react";
+import { Award, Heart, MapPin, Store } from "lucide-react";
 import type { StoreDisplay } from "../types/store-display";
 
 type StoreCardProps = {
@@ -22,18 +22,24 @@ const getBadgeColor = (badge?: StoreDisplay["badge"]) => {
 };
 
 const StoreCard = ({ store, onView }: StoreCardProps) => {
-  const ratingLabel = store.rating ? store.rating.toFixed(1) : "0.0";
-  const reviewLabel = store.reviews?.toLocaleString() ?? "0";
   const isImageLogo = store.logo.startsWith("/") || store.logo.startsWith("http");
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-[#eaecf0] bg-white shadow-[0_2px_12px_rgba(16,24,40,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(16,24,40,0.16)]">
-      <div className="relative h-[150px] bg-gray-200">
+      <div className="relative aspect-[4/1] bg-gray-200">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${store.coverImage || "/assets/baixados.webp"})` }}
+          style={{
+            backgroundImage: store.coverImage
+              ? `url(${store.coverImage})`
+              : undefined,
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+        {!store.coverImage ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-[#6B3CF1] to-[#1A7FF0] text-sm font-semibold text-white">
+            Loja sem capa
+          </div>
+        ) : null}
 
         {store.badge && (
           <span
@@ -76,12 +82,6 @@ const StoreCard = ({ store, onView }: StoreCardProps) => {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 text-sm text-[#667085]">
-          <span className="text-[#f59e0b]">★</span>
-          <span className="font-semibold text-[#101828]">{ratingLabel}</span>
-          <span>({reviewLabel} avaliacoes)</span>
-        </div>
-
         {store.tags.length > 0 ? (
           <div className="mt-4 flex flex-wrap gap-2">
             {store.tags.map((tag) => (
@@ -100,10 +100,6 @@ const StoreCard = ({ store, onView }: StoreCardProps) => {
             <span className="flex items-center gap-2">
               <Store className="h-4 w-4" />
               +{store.products} produtos
-            </span>
-            <span className="flex items-center gap-2">
-              <Flame className="h-4 w-4" />
-              +{store.sales} vendidos
             </span>
             {store.location ? (
               <span className="flex items-center gap-2">

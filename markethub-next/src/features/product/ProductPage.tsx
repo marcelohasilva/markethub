@@ -20,6 +20,7 @@ import ProductDescription from "./components/ProductDescription";
 
 type ProductApiItem = {
   id: string | number;
+  userId?: string;
   name?: string;
   price?: string | number;
   description?: string | null;
@@ -37,12 +38,27 @@ type FavoriteApiItem = {
 
 type ProductPageItem = Omit<FavoriteProduct, "id"> & {
   id: string;
+  userId?: string;
   productUrl?: string;
   images?: ProductApiItem["images"];
 };
 
 const API_URL = `${API_BASE_URL}/v1`;
 const FALLBACK_IMAGE = "/assets/baixados.webp";
+
+function decodeTokenUserId(token: string) {
+  try {
+    const payload = token.split(".")[1];
+    const normalized = payload
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(payload.length + ((4 - (payload.length % 4)) % 4), "=");
+    const decoded = JSON.parse(window.atob(normalized));
+    return typeof decoded?.sub === "string" ? decoded.sub : null;
+  } catch {
+    return null;
+  }
+}
 
 const Product = () => {
   const params = useParams();
@@ -58,6 +74,7 @@ const Product = () => {
   const [selectedSize, setSelectedSize] = useState(42);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isImageOpen, setIsImageOpen] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
 
   useEffect(() => {
     setToken(localStorage.getItem("api_token"));
@@ -69,7 +86,7 @@ const Product = () => {
         setLoading(true);
         setError(null);
 
-        const response = await fetch("/api/products", {
+        const response = await fetch("/frontend-api/products", {
           cache: "no-store",
         });
 
@@ -97,6 +114,7 @@ const Product = () => {
 
         const normalized: ProductPageItem = {
           id: String(selected.id),
+          userId: selected.userId,
           name: String(selected.name ?? ""),
           price: Number(selected.price ?? 0),
           image: mainImage,
@@ -163,7 +181,7 @@ const Product = () => {
     const currentToken = localStorage.getItem("api_token");
 
     if (!currentToken) {
-      alert("Faça login para adicionar aos favoritos.");
+      setActionMessage("Faça login para adicionar aos favoritos.");
       return;
     }
 
@@ -237,10 +255,10 @@ const Product = () => {
       }
     } catch (err) {
       console.error("Erro ao atualizar favorito:", err);
-      alert(
+      setActionMessage(
         err instanceof Error
           ? err.message
-          : "Erro ao atualizar favorito"
+          : "Erro ao atualizar favorito",
       );
     }
   };
@@ -275,7 +293,7 @@ const Product = () => {
 
   const handleBuyNow = () => {
     if (!product.productUrl) {
-      alert("Link de compra não disponível para este produto.");
+      setActionMessage("Link de compra não disponível para este produto.");
       return;
     }
 
@@ -285,6 +303,14 @@ const Product = () => {
   return (
     <>
       <HeaderMain />
+      {actionMessage && (
+        <p
+          role="status"
+          className="mx-auto max-w-6xl px-4 pt-4 text-sm font-semibold text-red-600"
+        >
+          {actionMessage}
+        </p>
+      )}
 
       <main className="bg-[#F7F8FC]">
         <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6 lg:py-8">
@@ -492,6 +518,13 @@ const Product = () => {
 
               <AddToCartButton
                 productId={product.id}
+                disabledReason={
+                  token &&
+                  product.userId &&
+                  decodeTokenUserId(token) === product.userId
+                    ? "Você não pode adicionar seu próprio produto ao carrinho."
+                    : undefined
+                }
                 userId={null}
                 storeId={1}
                 className="mt-5 w-full rounded-2xl bg-gradient-to-r from-[#8F5CFF] to-[#1A7FF0] py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 hover:shadow-xl"

@@ -1,241 +1,103 @@
-# 🛒 MarketHub --- Front‑end
+# MarketHub — Arquitetura distribuída
 
-> Aplicação de **Marketplace Multi‑Vendedor** desenvolvida com foco em
-> **arquitetura escalável, boas práticas de Front‑end e organização de
-> código**.
+O MarketHub é um marketplace acadêmico com usuários, lojas, produtos,
+favoritos, carrinho, financeiro e integração com afiliados da Shopee.
 
-O **MarketHub** é um projeto acadêmico e de portfólio que simula um
-marketplace completo, permitindo cadastro de usuários, cadastro de
-produtos, visualização de lojas, favoritos e carrinho de compras.
+## Arquitetura
 
-O objetivo do projeto é demonstrar domínio de tecnologias modernas do
-ecossistema **JavaScript/TypeScript**, organização de código em
-aplicações front‑end e integração com APIs REST.
-
-------------------------------------------------------------------------
-
-# 🚀 Stack Tecnológica
-
-O projeto foi desenvolvido utilizando tecnologias modernas do
-ecossistema front‑end.
-
-  Tecnologia                      Descrição
-  ------------------------------- --------------------------------------------
-  **React 18**                    Biblioteca para construção de interfaces
-  **TypeScript**                  Tipagem estática para maior segurança
-  **Next.js**                     Framework React para aplicações escaláveis
-  **Tailwind CSS v4**             Estilização moderna e responsiva
-  **React Router / App Router**   Gerenciamento de rotas
-  **Fetch API**                   Comunicação com backend
-  **LocalStorage API**            Persistência de favoritos
-
-------------------------------------------------------------------------
-
-# 🎯 Objetivos do Projeto
-
-Este projeto foi desenvolvido para:
-
--   Aplicar boas práticas de **arquitetura Front‑end**
--   Trabalhar com **TypeScript em aplicações reais**
--   Integrar **Front‑end com API REST**
--   Organizar aplicações React em **componentes reutilizáveis**
--   Preparar estrutura para **projetos escaláveis**
-
-------------------------------------------------------------------------
-
-# 📦 Requisitos
-
-Antes de executar o projeto, certifique-se de possuir:
-
--   **Node.js 18+**
--   **npm 9+**
--   **Git** (opcional)
-
-Verificar versões:
-
-``` bash
-node -v
-npm -v
+```mermaid
+flowchart LR
+    Browser[Navegador] -->|HTTP :8080| Gateway[Nginx]
+    Gateway -->|/| Frontend[Frontend Next.js]
+    Gateway -->|/api| API[Backend NestJS x2]
+    API -->|SQL| DB[(PostgreSQL)]
+    API -->|AMQP| RabbitMQ[(RabbitMQ)]
+    RabbitMQ --> Shopee[Shopee Service]
+    Shopee -->|HTTPS| Affiliate[Shopee Affiliate API]
 ```
 
-------------------------------------------------------------------------
+- `gateway`: publica a porta `8080` e balanceia `/api` entre duas réplicas.
+- `frontend`: aplica Next.js em container.
+- `markethub-api`: duas réplicas do backend NestJS.
+- `db`: PostgreSQL com volume persistente.
+- `migrate`: aplica a migração Prisma antes do backend.
+- `rabbitmq`: broker durável com painel em `15672`.
+- `shopee-service`: consumidor independente da integração Shopee.
 
-# ▶️ Como executar o projeto
+O cadastro de produto usa a categoria fixa `Geral`, criada automaticamente
+pela migração Prisma. Não é necessário escolher ou informar um ID de categoria.
 
-Clone o repositório:
+## Como executar
 
-``` bash
-git clone https://github.com/marcelohasilva/markethub.git
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
 ```
 
-Acesse a pasta do projeto:
+Acesse:
 
-``` bash
-cd markethub
+- Aplicação: `http://localhost:8080`
+- API pela aplicação: `http://localhost:8080/api/v1/health`
+- RabbitMQ Management: `http://localhost:15672`
+
+Para ver os containers:
+
+```powershell
+docker compose ps
 ```
 
-Instale as dependências:
+## Como provocar falhas
 
-``` bash
-npm install
+### Uma réplica do backend
+
+```powershell
+docker stop markethub-markethub-api-1
+Invoke-WebRequest http://localhost:8080/api/v1/health
+docker start markethub-markethub-api-1
 ```
 
-Execute o projeto em modo desenvolvimento:
+### Todas as réplicas do backend
 
-``` bash
-npm run dev
+```powershell
+docker stop markethub-markethub-api-1 markethub-markethub-api-2
+docker start markethub-markethub-api-1 markethub-markethub-api-2
 ```
 
-A aplicação estará disponível em:
+### Banco
 
-    http://localhost:3000
-
-------------------------------------------------------------------------
-
-# 🧰 Scripts Disponíveis
-
-  Script            Função
-  ----------------- -------------------------------------
-  `npm run dev`     Executa servidor de desenvolvimento
-  `npm run build`   Gera build de produção
-  `npm run start`   Executa aplicação em produção
-  `npm run lint`    Analisa padrões de código
-
-------------------------------------------------------------------------
-
-# 📁 Estrutura do Projeto
-
-Estrutura atual da aplicação:
-
-    src/
-     ├── components/      # Componentes reutilizáveis
-     ├── pages/           # Páginas da aplicação
-     ├── functions/       # Helpers e utilidades
-     ├── services/        # Comunicação com API
-     ├── styles/          # Estilos globais
-     └── routes.tsx       # Definição de rotas
-
-Descrição das pastas:
-
-  Pasta          Responsabilidade
-  -------------- ----------------------------------------
-  `components`   Componentes reutilizáveis da interface
-  `pages`        Páginas principais da aplicação
-  `functions`    Funções utilitárias
-  `services`     Chamadas para API
-  `styles`       Estilos globais
-
-------------------------------------------------------------------------
-
-# 🧭 Rotas Principais
-
-  Rota                  Descrição
-  --------------------- -----------------------
-  `/`                   Página inicial
-  `/login`              Login de usuário
-  `/cadastro`           Cadastro de usuário
-  `/cadastrarloja`      Cadastro de loja
-  `/cadastrarproduto`   Cadastro de produto
-  `/loja`               Visualização de loja
-  `/carrinho`           Carrinho de compras
-  `/favoritos`          Lista de favoritos
-  `/produto/:id`        Página de produto
-  `/users`              Dashboard de usuários
-
-------------------------------------------------------------------------
-
-# 🔌 Integração com Backend
-
-A aplicação consome uma **API REST** responsável por:
-
--   Cadastro de usuários
--   Cadastro de produtos
--   Listagem de produtos
--   Gerenciamento de lojas
-
-URL base atual:
-
-    http://localhost:8000
-
-Melhoria planejada:
-
-    .env
-    NEXT_PUBLIC_API_URL=http://localhost:8000
-
-------------------------------------------------------------------------
-
-# ⭐ Sistema de Favoritos
-
-Os produtos favoritos são armazenados utilizando **LocalStorage**.
-
-Arquivo responsável:
-
-    src/functions/Storage.ts
-
-Chave utilizada:
-
-    favorites
-
-------------------------------------------------------------------------
-
-# 🧾 Padrão de Commits
-
-O projeto segue o padrão **Conventional Commits**.
-
-  Tipo         Uso
-  ------------ ----------------------------
-  `feat`       Nova funcionalidade
-  `fix`        Correção de bug
-  `refactor`   Refatoração de código
-  `style`      Alterações visuais
-  `docs`       Alterações na documentação
-  `chore`      Manutenção do projeto
-  `test`       Testes
-
-Exemplo:
-
-``` bash
-git commit -m "feat: adiciona cadastro de produtos"
+```powershell
+docker compose stop db
+docker compose start db
 ```
 
-------------------------------------------------------------------------
+### Frontend
 
-# 📈 Roadmap do Projeto
-
-Melhorias planejadas:
-
--   [ ] Configuração de variáveis de ambiente
--   [ ] Centralização das requisições da API
--   [ ] Implementação de autenticação JWT
--   [ ] Gerenciamento global de estado
--   [ ] Testes automatizados
--   [ ] Deploy automatizado
-
-------------------------------------------------------------------------
-
-# 🐛 Problemas Comuns
-
-### Erro de dependências
-
-``` bash
-rm -rf node_modules package-lock.json
-npm install
+```powershell
+docker compose stop frontend
+docker compose start frontend
 ```
 
-### Porta já em uso
+### RabbitMQ
 
-``` bash
-npx kill-port 3000
+```powershell
+docker compose stop rabbitmq
+docker compose start rabbitmq
 ```
 
-------------------------------------------------------------------------
+## Tabela de falhas
 
-# 👥 Autores
+| Componente | O usuário percebe | Reação | Dados perdidos | Evidência |
+|---|---|---|---|---|
+| Uma réplica do backend | Nada | Nginx usa a outra réplica | Nenhum | 10 requisições retornaram `200` |
+| Todas as réplicas | API retorna `502`; frontend continua | Containers podem ser reiniciados | Nenhum | Teste com os dois containers parados |
+| Frontend | Site retorna `502` | API continua disponível | Nenhum | Frontend parado; API retornou `200` |
+| Banco | Leituras e gravações falham | API retorna `500`; reconecta ao voltar | Nenhum, com volume | Usuário criado permaneceu após reinício |
+| RabbitMQ | Integração Shopee fica indisponível | API principal continua no ar | Nenhum, com fila durável | API de saúde retornou `200` |
+| Shopee Service | Operação Shopee excede tempo | API principal continua no ar | Nenhum | Endpoint ficou sem resposta; API permaneceu ativa |
 
-Projeto desenvolvido por:
+## Equipe
 
--   [Marcelo Henrique](https://github.com/marcelohasilva)
--   [Ricardo João](https://github.com/RicardoNsm)
--   [Gabriel Lopes](https://github.com/Gabriel-lopes06)
--   [Gabriel Ramos](https://github.com/gb-ramos01)
--   [Thiago Ruan](https://github.com/ThyagoRuan)
+- Marcelo Henrique
+- Ricardo João
+- Gabriel Lopes
+- Thiago Ruan

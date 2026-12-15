@@ -1,5 +1,3 @@
-import CollectionsPage from "@/features/collections/CollectionsPage";
-
 "use client";
 
 import HeaderMain from "@/components/layout/HeaderMain";

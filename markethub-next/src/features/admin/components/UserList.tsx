@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { API_BASE_URL } from "@/lib/stores";
 
 interface User {
   id: number;
@@ -31,7 +32,7 @@ export default function UserList() {
     }
 
     try {
-      const response = await fetch("http://localhost:8000/users", {
+      const response = await fetch(`${API_BASE_URL}/v1/users`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

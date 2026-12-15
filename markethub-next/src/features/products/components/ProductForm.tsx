@@ -76,8 +76,8 @@ export default function ProductForm() {
     "Desfrute de um som potente e envolvente com o SoundMax H30.\nConforto, bateria de longa duração e conectividade bluetooth para o seu dia a dia.\nCompatível com smartphones, tablets e notebooks.",
   );
 
-  const [categoryId, setCategoryId] = useState("");
   const [featured, setFeatured] = useState(false);
+  const [formMessage, setFormMessage] = useState("");
 
   function handleAddMedia(files: File[]) {
     const validFiles = files.filter(
@@ -87,7 +87,7 @@ export default function ProductForm() {
     );
 
     if (validFiles.length !== files.length) {
-      alert("Selecione somente imagens ou vídeos.");
+      setFormMessage("Selecione somente imagens ou vídeos.");
     }
 
     setMediaFiles((current) => {
@@ -139,12 +139,12 @@ export default function ProductForm() {
       stock === "" ||
       !description.trim()
     ) {
-      alert("Preencha todos os campos obrigatórios.");
+      setFormMessage("Preencha todos os campos obrigatórios.");
       return;
     }
 
     if (Number(price) <= 0 || Number(stock) <= 0) {
-      alert("O preço e o estoque devem ser maiores que 0.");
+      setFormMessage("O preço e o estoque devem ser maiores que 0.");
       return;
     }
 
@@ -153,7 +153,7 @@ export default function ProductForm() {
         coverIndex < 0 ||
         !mediaFiles[coverIndex]?.type.startsWith("image/")
       ) {
-        alert("Escolha uma imagem para ser a capa do produto.");
+        setFormMessage("Escolha uma imagem para ser a capa do produto.");
         return;
       }
     }
@@ -161,7 +161,7 @@ export default function ProductForm() {
     const token = localStorage.getItem("api_token");
 
     if (!token) {
-      alert("Você precisa estar logado para cadastrar produtos!");
+      setFormMessage("Você precisa estar logado para cadastrar produtos!");
       return;
     }
 
@@ -219,7 +219,7 @@ export default function ProductForm() {
         price: Number(price),
         stock: Number(stock),
         description: description.trim(),
-        categoryId: categoryId.trim() || DEFAULT_CATEGORY_ID,
+        categoryId: DEFAULT_CATEGORY_ID,
         media: uploadedMedia,
       };
 
@@ -242,14 +242,13 @@ export default function ProductForm() {
         );
       }
 
-      alert("Produto cadastrado com sucesso!");
+      setFormMessage("Produto cadastrado com sucesso!");
 
       setName("");
       setPrice("");
       setStock("");
       setDescription("");
       setProductUrl("");
-      setCategoryId("");
       setMediaFiles([]);
       setCoverIndex(0);
       setFeatured(false);
@@ -261,7 +260,7 @@ export default function ProductForm() {
           ? error.message
           : "Erro ao conectar ao servidor.";
 
-      alert(message);
+      setFormMessage(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -315,6 +314,14 @@ export default function ProductForm() {
               onSubmit={handleSubmit}
               className="overflow-hidden rounded-xl border border-[#E3E7F1] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.05)]"
             >
+              {formMessage && (
+                <p
+                  role="status"
+                  className="mb-4 rounded-lg bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-800"
+                >
+                  {formMessage}
+                </p>
+              )}
               <ProductFormLink
                 productUrl={productUrl}
                 onChange={setProductUrl}
@@ -327,7 +334,6 @@ export default function ProductForm() {
                 price={price}
                 stock={stock}
                 description={description}
-                categoryId={categoryId}
                 featured={featured}
                 mediaFiles={mediaFiles}
                 coverIndex={coverIndex}
@@ -339,7 +345,6 @@ export default function ProductForm() {
                 onPriceChange={setPrice}
                 onStockChange={setStock}
                 onDescriptionChange={setDescription}
-                onCategoryIdChange={setCategoryId}
                 onToggleFeatured={() => setFeatured((value) => !value)}
                 descriptionLength={description.length}
               />

@@ -25,7 +25,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 1,
     title: "Eletrônicos",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -62,7 +62,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 2,
     title: "Moda",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -99,7 +99,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 3,
     title: "Esportes",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -136,7 +136,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 4,
     title: "Casa",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -173,7 +173,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 5,
     title: "Beleza",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -210,7 +210,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 6,
     title: "Games",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -247,7 +247,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 7,
     title: "Automotivo",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -284,7 +284,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 8,
     title: "Livros",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -321,7 +321,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 9,
     title: "Saúde",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,

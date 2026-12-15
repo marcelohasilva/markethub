@@ -22,50 +22,25 @@ export default function StoresPage() {
   const [sortBy, setSortBy] = useState("Mais relevantes");
   const [officialOnly, setOfficialOnly] = useState(false);
 
-  const coverImages = [
-    "/assets/baixados.webp",
-    "/assets/amazon.png",
-    "/assets/netshoes.png",
-    "/assets/mercado_livre.png",
-  ];
-  const defaultTags = [
-    ["Esportes", "Tênis", "Roupas"],
-    ["Eletrônicos", "Acessórios"],
-    ["Beleza", "Skincare", "Maquiagem"],
-    ["Casa", "Decoracao"],
-  ];
-  const defaultLocations = [
-    { location: "São Paulo", state: "SP" },
-    { location: "Curitiba", state: "PR" },
-    { location: "Rio de Janeiro", state: "RJ" },
-    { location: "Belo Horizonte", state: "MG" },
-  ];
-  const badges: Array<StoreDisplay["badge"]> = [
-    "MAIS VENDIDA",
-    "MELHOR AVALIADA",
-    "EM DESTAQUE",
-    "NOVA LOJA",
-  ];
-
   useEffect(() => {
     async function loadStores() {
       try {
         const token = localStorage.getItem("api_token") ?? undefined;
         const data = await fetchAllStores(token);
-        setStores(data.map((store, index) => ({
+        setStores(data.map((store) => ({
           ...store,
-          logo: store.name?.slice(0, 1)?.toUpperCase() || "M",
-          rating: 4.9,
-          reviews: 1256,
-          category: store.description || "Categoria",
-          tags: defaultTags[index % defaultTags.length] ?? [],
+          logo: store.logo || store.name?.slice(0, 1)?.toUpperCase() || "M",
+          rating: 0,
+          reviews: 0,
+          category: store.description || "Loja",
+          tags: [],
           products: store.products?.length ?? 0,
-          sales: 250,
-          location: defaultLocations[index % defaultLocations.length].location,
-          state: defaultLocations[index % defaultLocations.length].state,
-          coverImage: coverImages[index % coverImages.length],
-          verified: true,
-          badge: badges[index % badges.length],
+          sales: 0,
+          location: "",
+          state: "",
+          coverImage: store.banner || "",
+          verified: false,
+          badge: undefined,
         })));
       } catch {
         setError("Erro ao carregar lojas");

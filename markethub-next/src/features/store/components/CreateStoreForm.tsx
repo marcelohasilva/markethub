@@ -12,6 +12,7 @@ export const CreateStoreForm = () => {
     const [describeStore, setDescribeStore] = useState<string>("")
     const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true)
     const [isCheckingStore, setIsCheckingStore] = useState<boolean>(false)
+    const [formMessage, setFormMessage] = useState<string>("")
     const router = useRouter();
 
     useEffect(() => {
@@ -33,7 +34,7 @@ export const CreateStoreForm = () => {
         const token = localStorage.getItem("api_token");
 
         if (!token) {
-            alert("Sessão expirada ou usuário não logado. Por favor, faça login.");
+            setFormMessage("Sessão expirada ou usuário não logado. Por favor, faça login.");
             router.push("/login");
             return;
         }
@@ -77,14 +78,14 @@ export const CreateStoreForm = () => {
         } catch (error: unknown) {
             if (error instanceof ApiRequestError && error.status === 401) {
                 localStorage.removeItem("api_token");
-                alert(error.message);
+                setFormMessage(error.message);
                 router.push("/login");
                 return;
             }
 
             console.error("Erro na requisição:", error);
             const message = error instanceof Error ? error.message : "Erro ao criar loja";
-            alert(message);
+            setFormMessage(message);
         }
     }
 
@@ -92,7 +93,7 @@ export const CreateStoreForm = () => {
         const token = localStorage.getItem("api_token");
 
         if (!token) {
-            alert("Sessão expirada. Por favor, faça login.");
+            setFormMessage("Sessão expirada. Por favor, faça login.");
             router.push("/login");
             return;
         }
@@ -103,20 +104,20 @@ export const CreateStoreForm = () => {
             router.push("/loja");
         } catch (error: unknown) {
             if (error instanceof ApiRequestError && error.status === 404) {
-                alert("Você ainda não possui uma loja cadastrada.");
+                setFormMessage("Você ainda não possui uma loja cadastrada.");
                 return;
             }
 
             if (error instanceof ApiRequestError && error.status === 401) {
                 localStorage.removeItem("api_token");
-                alert("Sessão expirada. Faça login novamente.");
+                setFormMessage("Sessão expirada. Faça login novamente.");
                 router.push("/login");
                 return;
             }
 
             console.error("Erro ao verificar loja:", error);
             const message = error instanceof Error ? error.message : "Erro ao verificar loja";
-            alert(message);
+            setFormMessage(message);
         } finally {
             setIsCheckingStore(false);
         }
@@ -143,6 +144,11 @@ export const CreateStoreForm = () => {
                 Crie sua loja gratuitamente
             </h2>
             <form onSubmit={handleCreateStore} className='space-y-6 mt-6'>
+                {formMessage && (
+                    <p role="status" className="rounded-lg bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-800">
+                        {formMessage}
+                    </p>
+                )}
                 <div className="flex items-stretch border border-gray-200 rounded-xl overflow-hidden group focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-50 transition-all">
                     <div className="flex items-center justify-center w-16 bg-white border-r border-gray-100">
                         <svg className="w-6 h-6 text-indigo-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">

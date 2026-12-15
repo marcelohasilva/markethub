@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  FiChevronDown,
   FiSend,
   FiStar,
   FiImage,
@@ -17,7 +16,6 @@ interface ProductFormInfoProps {
   price: number | "";
   stock: number | "";
   description: string;
-  categoryId: string;
   featured: boolean;
 
   mediaFiles: File[];
@@ -32,7 +30,6 @@ interface ProductFormInfoProps {
   onPriceChange: (value: number | "") => void;
   onStockChange: (value: number | "") => void;
   onDescriptionChange: (value: string) => void;
-  onCategoryIdChange: (value: string) => void;
   onToggleFeatured: () => void;
   descriptionLength: number;
 }
@@ -42,7 +39,6 @@ export default function ProductFormInfo({
   price,
   stock,
   description,
-  categoryId,
   featured,
   mediaFiles,
   coverIndex,
@@ -54,7 +50,6 @@ export default function ProductFormInfo({
   onPriceChange,
   onStockChange,
   onDescriptionChange,
-  onCategoryIdChange,
   onToggleFeatured,
   descriptionLength,
 }: ProductFormInfoProps) {
@@ -296,18 +291,11 @@ export default function ProductFormInfo({
         {/* CATEGORIA */}
         <div>
           <label className="text-sm font-bold text-[#1B2744]">
-            Categoria (ID)
+            Categoria
           </label>
 
-          <div className="mt-2 flex h-12 items-center justify-between rounded-lg border border-[#DDE3F0] px-4">
-            <input
-              value={categoryId}
-              onChange={(e) => onCategoryIdChange(e.target.value)}
-              placeholder="Opcional"
-              className="min-w-0 flex-1 text-sm text-[#1B2744] outline-none"
-            />
-
-            <FiChevronDown className="h-5 w-5 text-[#68748F]" />
+          <div className="mt-2 flex h-12 items-center rounded-lg border border-[#DDE3F0] px-4">
+            <span className="text-sm text-[#1B2744]">Geral</span>
           </div>
         </div>
 

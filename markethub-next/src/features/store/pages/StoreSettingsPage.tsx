@@ -9,12 +9,19 @@ import {
   deleteCurrentStore,
   fetchCurrentStore,
   updateCurrentStore,
+  uploadCurrentStoreMedia,
 } from "@/lib/stores";
+import StoreMediaCropper from "../components/StoreMediaCropper";
 
 export default function Configuracoes() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [logo, setLogo] = useState<string | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -41,6 +48,8 @@ export default function Configuracoes() {
         if (isMounted) {
           setName(store.name ?? "");
           setDescription(store.description ?? "");
+          setLogo(store.logo ?? null);
+          setBanner(store.banner ?? null);
         }
       } catch (error) {
         if (error instanceof ApiRequestError && error.status === 404) {
@@ -62,6 +71,45 @@ export default function Configuracoes() {
       isMounted = false;
     };
   }, [router]);
+
+  async function handleUploadMedia() {
+    setErrorMessage("");
+
+    if (!logoFile && !bannerFile) {
+      setErrorMessage("Selecione uma foto de perfil ou uma capa.");
+      return;
+    }
+
+    const token = localStorage.getItem("api_token");
+
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+
+    try {
+      setIsUploadingMedia(true);
+      const store = await uploadCurrentStoreMedia(token, {
+        logo: logoFile ?? undefined,
+        banner: bannerFile ?? undefined,
+      });
+
+      setLogo(store.logo ?? null);
+      setBanner(store.banner ?? null);
+      setLogoFile(null);
+      setBannerFile(null);
+      setShowSuccess(true);
+      window.setTimeout(() => setShowSuccess(false), 1500);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Erro ao enviar a foto e a capa.",
+      );
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -174,6 +222,40 @@ export default function Configuracoes() {
           <div>
             <h1 className="text-2xl font-bold text-[#1A1C27]">Configurações da loja</h1>
             <p className="mt-1 text-sm text-gray-600">Atualize o nome e a descrição exibidos no perfil da sua loja.</p>
+          </div>
+
+        </section>
+
+        <section className="mb-6 rounded-lg border border-[#E3E7F1] bg-white p-6 shadow-[0_18px_45px_rgba(15,23,42,0.05)] md:p-8">
+          <div>
+            <h2 className="text-lg font-bold text-[#1A1C27]">Foto e capa da loja</h2>
+            <p className="mt-1 text-sm text-gray-600">
+              Escolha uma foto quadrada de 400 x 400 px e uma capa larga de 1600 x 400 px.
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <StoreMediaCropper
+              kind="logo"
+              currentUrl={logo}
+              onFileReady={setLogoFile}
+            />
+            <StoreMediaCropper
+              kind="banner"
+              currentUrl={banner}
+              onFileReady={setBannerFile}
+            />
+          </div>
+
+          <div className="mt-6 flex justify-start">
+            <button
+              type="button"
+              onClick={handleUploadMedia}
+              disabled={isUploadingMedia || (!logoFile && !bannerFile)}
+              className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-[#6B3DF2] px-5 text-sm font-bold text-[#6B3DF2] transition hover:bg-[#F1EEFF] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isUploadingMedia ? "Enviando imagens..." : "Enviar foto e capa"}
+            </button>
           </div>
         </section>
 

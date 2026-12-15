@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 
-const DEFAULT_API_BASE_URL = "http://localhost:3000";
+const DEFAULT_API_BASE_URL = "http://markethub-api:3000";
 
 export async function POST(request: Request) {
-    const baseUrl = process.env.API_BASE_URL ?? DEFAULT_API_BASE_URL;
+    const baseUrl =
+      process.env.INTERNAL_API_BASE_URL ?? DEFAULT_API_BASE_URL;
     const url = `${baseUrl.replace(/\/$/, "")}/v1/users`;
 
     try {
