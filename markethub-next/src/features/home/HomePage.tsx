@@ -57,9 +57,9 @@ import { API_BASE_URL } from "@/lib/stores";
             <>
                     <HeaderMain />
                     <div className="min-h-screen">
+                            <HomeCarousel />
                             <div className="w-full px-4 md:px-8 lg:px-[97px]">
-                                <HomeCarousel />
-                                <div className="mt-8 flex items-center justify-between">
+                                <div className="mt-4 flex items-center justify-between">
                                     <h1 className="text-[#282729] text-xl md:text-3xl font-bold">
                                         Destaques
                                     </h1>
